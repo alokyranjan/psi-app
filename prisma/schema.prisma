@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Run {
+  id        Int         @id @default(autoincrement())
+  createdAt DateTime    @default(now())
+  status    String      @default("RUNNING") // RUNNING, STOPPED, COMPLETED
+  results   PsiResult[]
+}
+
+model PsiResult {
+  id        Int      @id @default(autoincrement())
+  run       Run      @relation(fields: [runId], references: [id])
+  runId     Int
+  url       String
+  status    String // PENDING, PROCESSING, COMPLETED, FAILED, CANCELLED
+
+  // Core Metrics - optional as they are only available on completion
+  performanceScore      Float?
+  speedIndex            Float?
+  largestContentfulPaint Float?
+  cumulativeLayoutShift Float?
+  totalBlockingTime     Float?
+
+  // Full audit details
+  auditsJson Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
